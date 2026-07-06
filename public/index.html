@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sniffspot Team Chess 🐾</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ LOBBY VIEW ============ -->
+<div id="lobby" class="view">
+  <header class="lobby-header">
+    <div class="logo">🐾 <span>Sniffspot</span> Team Chess</div>
+    <p class="tagline">One board. Two packs. Everyone takes a turn — good luck keeping a strategy!</p>
+  </header>
+
+  <div id="joinCard" class="card join-card">
+    <h2>Join the game</h2>
+    <input id="nameInput" type="text" maxlength="24" placeholder="Your name" autocomplete="off">
+    <div class="team-pick">
+      <button id="joinWhite" class="btn team-btn white-btn">Join Team White ♙</button>
+      <button id="joinBlack" class="btn team-btn black-btn">Join Team Black ♟︎</button>
+    </div>
+    <p id="joinError" class="error hidden"></p>
+  </div>
+
+  <div class="teams-row">
+    <div class="card team-card">
+      <h3>♙ Team White <span id="whiteCount" class="count"></span></h3>
+      <ul id="whiteList" class="player-list"></ul>
+    </div>
+    <div class="card team-card team-card-black">
+      <h3>♟︎ Team Black <span id="blackCount" class="count"></span></h3>
+      <ul id="blackList" class="player-list"></ul>
+    </div>
+  </div>
+
+  <div id="adminPanel" class="card admin-panel hidden">
+    <h3>⭐ Admin settings</h3>
+    <div class="settings-row">
+      <label>Game length
+        <select id="gameMinutes">
+          <option value="5">5 min</option>
+          <option value="10" selected>10 min</option>
+          <option value="15">15 min</option>
+          <option value="20">20 min</option>
+        </select>
+      </label>
+      <label>Time per move
+        <select id="moveSeconds">
+          <option value="15">15 sec</option>
+          <option value="30" selected>30 sec</option>
+          <option value="45">45 sec</option>
+          <option value="60">60 sec</option>
+        </select>
+      </label>
+    </div>
+    <button id="startBtn" class="btn primary big">Start Game 🐕</button>
+    <p id="startError" class="error hidden"></p>
+  </div>
+
+  <p id="settingsInfo" class="waiting-note hidden"></p>
+  <p id="waitingNote" class="waiting-note hidden">Waiting for the admin to start the game… 🦴</p>
+</div>
+
+<!-- ============ GAME VIEW ============ -->
+<div id="game" class="view hidden">
+  <div class="topbar">
+    <div class="timer-box">
+      <div class="timer-label">GAME</div>
+      <div id="gameTimer" class="timer">--:--</div>
+    </div>
+    <div id="turnBox" class="turn-box">
+      <div id="turnAvatar" class="turn-avatar">🐶</div>
+      <div class="turn-text">
+        <div id="turnName" class="turn-name">—</div>
+        <div id="turnTeam" class="turn-team">—</div>
+      </div>
+    </div>
+    <div class="timer-box">
+      <div class="timer-label">MOVE</div>
+      <div id="moveTimer" class="timer">--:--</div>
+    </div>
+  </div>
+
+  <div id="yourTurnBanner" class="your-turn hidden">🎾 YOUR TURN — make a move!</div>
+
+  <div id="lateJoinCard" class="card late-join hidden">
+    <strong>Game in progress — jump in!</strong>
+    <div class="late-join-row">
+      <input id="lateNameInput" type="text" maxlength="24" placeholder="Your name" autocomplete="off">
+      <button id="lateJoinWhite" class="btn team-btn white-btn">White ♙</button>
+      <button id="lateJoinBlack" class="btn team-btn black-btn">Black ♟︎</button>
+    </div>
+    <p id="lateJoinError" class="error hidden"></p>
+  </div>
+
+  <div class="game-layout">
+    <div class="board-wrap">
+      <div id="board" class="board"></div>
+    </div>
+
+    <aside class="side-panel">
+      <div class="card score-card">
+        <div class="score-row">
+          <span class="score-team">♙ White</span>
+          <span id="scoreW" class="score-val">39</span>
+        </div>
+        <div id="capturedW" class="captured-row"></div>
+        <div class="score-row">
+          <span class="score-team">♟︎ Black</span>
+          <span id="scoreB" class="score-val">39</span>
+        </div>
+        <div id="capturedB" class="captured-row"></div>
+      </div>
+
+      <div class="card queue-card">
+        <h4>♙ White — up next</h4>
+        <ul id="queueW" class="queue-list"></ul>
+        <h4>♟︎ Black — up next</h4>
+        <ul id="queueB" class="queue-list"></ul>
+      </div>
+
+      <div class="card hint-card">💡 Tap any piece to see where it can go. Green dots = moves, red rings = captures.</div>
+      <button id="endNowBtn" class="btn danger hidden">End game now (count points) 🏁</button>
+    </aside>
+  </div>
+</div>
+
+<!-- ============ PROMOTION MODAL ============ -->
+<div id="promoModal" class="overlay hidden">
+  <div class="card promo-card">
+    <h3>Your pup reached the end! 🐕 Promote to:</h3>
+    <div class="promo-choices">
+      <button class="promo-btn" data-piece="q">♛<span>Queen</span></button>
+      <button class="promo-btn" data-piece="r">♜<span>Rook</span></button>
+      <button class="promo-btn" data-piece="b">♝<span>Bishop</span></button>
+      <button class="promo-btn" data-piece="n">♞<span>Knight</span></button>
+    </div>
+    <button id="promoCancel" class="btn promo-cancel">Cancel</button>
+  </div>
+</div>
+
+<!-- ============ RESULT OVERLAY ============ -->
+<div id="resultOverlay" class="overlay hidden">
+  <canvas id="confetti"></canvas>
+  <div class="card result-card">
+    <div id="resultEmoji" class="result-emoji">🏆🐶</div>
+    <h2 id="resultTitle">Team White wins!</h2>
+    <p id="resultReason" class="result-reason">Checkmate!</p>
+    <div id="resultScores" class="result-scores"></div>
+    <button id="rematchBtn" class="btn primary big hidden">Rematch (teams swap colors) 🔄</button>
+    <p id="rematchNote" class="waiting-note">Waiting for the admin to start a rematch…</p>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
